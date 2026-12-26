@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phishing Email Security System</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef2f8;--card:#fff;--ink:#14213d;--soft:#56627a;--line:#d3dbe8;--blue:#2348c7;--on:#fff;--bad:#b81f33;--badbg:#fdecee;--good:#11704f;--goodbg:#e5f5ee;--mark:#ffe08a}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1729;--card:#18233b;--ink:#eaf0fb;--soft:#a7b4cd;--line:#2d3b59;--blue:#8aa6ff;--on:#0f1729;--bad:#ff8c99;--badbg:#3a1c2a;--good:#67d6ac;--goodbg:#133a33;--mark:#7a5c00}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:auto;padding:0 20px}
+h1,h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.1;margin:0 0 12px}
+h1{font-size:clamp(2.1rem,5.5vw,3.6rem);letter-spacing:-.02em;max-width:16ch}h2{font-size:1.7rem}
+header{display:flex;justify-content:space-between;align-items:center;padding-top:18px;font-weight:700;gap:12px}
+.intro{padding:44px 0 26px}.intro p{color:var(--soft);max-width:58ch}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px}
+button.main{background:var(--blue);border-color:var(--blue);color:var(--on);font-weight:700;padding:12px 24px}
+button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.tool{display:grid;grid-template-columns:1.15fr 1fr;gap:20px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;min-width:0}
+label{display:block;font-weight:700;margin-bottom:4px}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:14px}
+textarea{min-height:220px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.samples{margin-bottom:16px;color:var(--soft)}
+#result{border-width:2px;min-height:300px}
+#result.phishing{border-color:var(--bad);background:var(--badbg)}#result.legitimate{border-color:var(--good);background:var(--goodbg)}
+.verdict{font:800 2rem/1.15 "Bricolage Grotesque",sans-serif}
+.phishing .verdict{color:var(--bad)}.legitimate .verdict{color:var(--good)}
+.message{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto}
+mark{background:var(--mark);color:inherit;border-radius:3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0;list-style:none}.chips li{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:2px 12px}
+section.info{margin-top:56px}ol{padding:0;list-style-position:inside;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+ol li{border-top:3px solid var(--blue);padding-top:10px;font-weight:700}ol span{display:block;font-weight:400;color:var(--soft)}
+table{width:100%;border-collapse:collapse;background:var(--card)}td{border:1px solid var(--line);padding:10px 14px}td:last-child{font-weight:700;text-align:right;width:30%}
+footer{margin-top:56px;border-top:1px solid var(--line);padding:24px 0 40px}footer ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:4px}
+@media(max-width:800px){.tool{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><span>🛡️ Phishing Email Security System</span><button id="theme" type="button">Dark mode</button></header>
+<main>
+<div class="intro"><h1>Check an email before you trust it</h1>
+<p>Paste the subject and message. A machine learning model tells you whether it reads like phishing and shows which words led to that answer.</p></div>
+<div class="tool">
+<form class="panel" id="form">
+<div class="row samples">Try a sample:
+<button type="button" data-s="0">Account warning</button><button type="button" data-s="1">Meeting request</button><button type="button" data-s="2">Password notice</button></div>
+<label for="subject">Subject</label><input id="subject" maxlength="300">
+<label for="body">Message</label><textarea id="body" maxlength="20000"></textarea>
+<div class="row"><button class="main" id="check">Check email</button><button type="reset">Clear</button></div>
+</form>
+<div class="panel" id="result" aria-live="polite"></div>
+</div>
+<section class="info"><h2>How it works</h2>
+<ol><li>Clean the text<span>Capital letters, HTML and numbers are standardised. Website domains are kept.</span></li>
+<li>Turn words into numbers<span>TF-IDF weighs words and word pairs by how telling they are.</span></li>
+<li>Decide<span>A Linear SVM adds up the weights and picks a side.</span></li></ol></section>
+<section class="info"><h2>Performance and limits</h2>
+<table><tr><td>Accuracy on 2,136 test emails from familiar sources</td><td>99.39%</td></tr>
+<tr><td>Wrong predictions in that test</td><td>13</td></tr>
+<tr><td>Phishing caught from a source hidden during training</td><td>about 18%</td></tr>
+<tr><td>Unseen TREC legitimate emails wrongly flagged</td><td>2.6%</td></tr></table>
+<p>New kinds of phishing can easily get through, and genuine security notices can be flagged.</p></section>
+</main>
+<footer><strong>Group # 11</strong><ul><li>Rai Dur e Zainab, 2025(S)-AI-129</li><li>Rabiha Bashir, 2025(S)-AI-123</li><li>Ahmad Hassan, 2025(S)-AI-145</li><li>Sameer, 2025(S)-AI-160</li></ul></footer>
+</div>
+<script>
+const $=id=>document.getElementById(id), box=$("result");
+const samples=[["Urgent: your account has been suspended","Dear customer, we detected unusual activity. Verify your password within 24 hours or your account will be closed.\nClick here: http://secure-bank-verify.example.ru/login"],
+["Project meeting on Thursday","Hi Sara, can we move our project meeting to Thursday at 3 pm? I have attached the draft report. Thanks, Ali"],
+["Your password was changed","Hello, the password for your account was changed today. If you made this change, no action is needed."]];
+const tokens={urltoken:"contains a link",emailtoken:"contains an email address",numtoken:"contains numbers",moneytoken:"mentions money",exclaimtoken:"uses exclamation marks"};
+function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+function empty(title="Your result appears here",text="Fill in the email, or pick a sample to see how it works."){box.className="panel";box.replaceChildren(el("h2",title),el("p",text))}
+function highlight(text,words){
+  const parts=words.filter(w=>!/token/.test(w)).map(w=>w.split(" ").map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("\\W+"));
+  if(words.includes("urltoken"))parts.unshift("https?://\\S+");
+  const out=el("div","", "message");
+  if(!parts.length){out.textContent=text;return out}
+  text.split(new RegExp("(?<![\\p{L}\\p{N}])("+parts.join("|")+")(?![\\p{L}\\p{N}])","giu")).forEach((p,i)=>out.append(i%2?el("mark",p):p));
+  return out}
+function show(data,text){
+  if(data.label==="unknown")return empty("Not enough to judge","The model recognised none of these words. Add more of the message, in English.");
+  const bad=data.label==="phishing";box.className="panel "+data.label;
+  const chips=el("ul","","chips");data.words.forEach(w=>chips.append(el("li",tokens[w]||w.replace(/\w+token/g,m=>tokens[m]||m))));
+  box.replaceChildren(el("div",bad?"⚠ Looks like phishing":"✓ Looks legitimate","verdict"),
+    el("p",bad?"Do not click links, open attachments or reply with details. Contact the sender through a channel you already trust.":"No phishing pattern was recognised. This does not prove the email is safe, so check unexpected requests."),
+    el("strong","What led to this answer"),chips,highlight(text,data.words))}
+$("form").onsubmit=async e=>{e.preventDefault();
+  const subject=$("subject").value,body=$("body").value;
+  if(!(subject+body).trim())return empty("Nothing to check yet","Enter a subject or a message.");
+  $("check").disabled=true;$("check").textContent="Checking…";empty("Checking…","A sleeping free server can take about a minute.");
+  try{const r=await fetch("/predict",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({subject,body})});
+    if(!r.ok)throw 0;show(await r.json(),subject+"\n\n"+body)}
+  catch{empty("Could not check this email","Make sure the server is running, then try again.")}
+  $("check").disabled=false;$("check").textContent="Check email";
+  if(innerWidth<800)box.scrollIntoView({behavior:"smooth"})};
+$("form").onreset=()=>empty();
+$("form").oninput=()=>empty();
+document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{[$("subject").value,$("body").value]=samples[b.dataset.s];$("form").requestSubmit()});
+function theme(d){document.documentElement.dataset.theme=d?"dark":"";$("theme").textContent=d?"Light mode":"Dark mode"}
+theme(matchMedia("(prefers-color-scheme:dark)").matches);
+$("theme").onclick=()=>theme(!document.documentElement.dataset.theme);
+empty();
+</script>
+</body></html>
